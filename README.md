@@ -108,3 +108,4 @@ This tool is for educational and authorized security testing purposes only. Do n
 ## License
 
 MIT License
+# XSSLite
