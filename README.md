@@ -1,6 +1,6 @@
 # XSSLite
 
-Beginner XSS Scanner with Reflected, Stored, DOM-based, detection capabilities.
+Beginner XSS Scanner with Reflected, Stored, detection capabilities.
 
 ## Features
 
