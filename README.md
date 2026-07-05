@@ -53,6 +53,18 @@ python xsslite.py -u "http://target.com/vulnerable/page" --cookies "PHPSESSID=ab
 python xsslite.py -u "http://target.com/vulnerable/page" --auth-url "http://target.com/login" --auth-data "username=admin&password=password"
 ```
 
+### With Rate Limiting
+
+```bash
+python xsslite.py -u "http://target.com/page" --delay 1.0 --rate-limit 5
+```
+
+### Disable SSL Verification
+
+```bash
+python xsslite.py -u "https://target.com/page" --no-verify-ssl
+```
+
 ### Options
 
 | Option | Description |
@@ -68,6 +80,9 @@ python xsslite.py -u "http://target.com/vulnerable/page" --auth-url "http://targ
 | `--cookies` | Cookies for authentication |
 | `--auth-url` | URL for form authentication |
 | `--auth-data` | Form data for authentication |
+| `--no-verify-ssl` | Disable SSL certificate verification |
+| `--delay` | Delay between requests in seconds (default: 0) |
+| `--rate-limit` | Max requests per second (default: 0 = unlimited) |
 
 ## Testing with DVWA
 
