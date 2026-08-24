@@ -1,67 +1,54 @@
 # XSSLite
 
-Beginner XSS Scanner with Reflected, Stored, detection capabilities.
+A lightweight, beginner-friendly XSS scanner for authorized security testing.
+Detects **reflected** and **stored** XSS through crawling, form analysis, parameter fuzzing, and payload submission.
 
 ## Features
 
-- **Reflected XSS Detection**: Tests URL parameters for reflected XSS vulnerabilities
-- **Stored XSS Detection**: Submits payloads and verifies persistence across multiple pages
-- **Advanced Crawling**: Deep website crawling with form and endpoint extraction
-- **Context-aware Fuzzing**: Smart payload selection based on parameter context
-- **Authentication Support**: Supports cookie-based and form-based authentication
+- **Reflected XSS Detection** – Tests URL parameters and form fields with context-aware payload selection
+- **Stored XSS Detection** – Submits uniquely-marked payloads and verifies persistence across discovered pages
+- **Crawler** – Discovers URLs, forms, parameters, and API endpoints on the target site
+- **Authentication Support** – Cookie-based and form-based login
+- **Rate Limiting** – Thread-safe delay / requests-per-second throttling
+
+### How Detection Works
+
+XSSLite flags a finding only when a full payload is reflected or persisted **raw and unencoded**.
+If the application HTML- or URL-encodes the output, the reflection is treated as safe and not reported.
+Payloads without any escapable characters (e.g. bare `javascript:` strings) are treated as inconclusive,
+since they render identically in vulnerable and secure applications.
+
+> **Note:** Findings are string-match based. For full confirmation (execution proof), verify manually or with a browser-based tool.
 
 ## Installation
 
 ```bash
-# Clone the repository
-git clone https://github.com/yourusername/xsslite.git
-cd xsslite
-
-# Install dependencies
+git clone https://github.com/GaDaK-H1/XSSLite.git
+cd XSSLite
 pip install -r requirements.txt
 ```
 
-## Requirements
-
-- Python 3.7+
-- requests
-- beautifulsoup4
+Requirements: Python 3.7+, `requests`, `beautifulsoup4`
 
 ## Usage
 
-### Basic Scanning
-
 ```bash
+# Basic scan
 python xsslite.py -u "http://target.com/page.php"
-```
 
-### With Custom Payload Wordlist
-
-```bash
+# Custom payload wordlist
 python xsslite.py -u "http://target.com/page.php" -w payloads.txt
-```
 
-### With Authentication (Cookies)
+# Cookie authentication (e.g. DVWA)
+python xsslite.py -u "http://target.com/page" --cookies "PHPSESSID=abc123; security=low"
 
-```bash
-python xsslite.py -u "http://target.com/vulnerable/page" --cookies "PHPSESSID=abc123; security=low"
-```
+# Form authentication
+python xsslite.py -u "http://target.com/page" --auth-url "http://target.com/login" --auth-data "username=admin&password=password"
 
-### With Form Authentication
-
-```bash
-python xsslite.py -u "http://target.com/vulnerable/page" --auth-url "http://target.com/login" --auth-data "username=admin&password=password"
-```
-
-### With Rate Limiting
-
-```bash
+# Rate limiting (polite scanning)
 python xsslite.py -u "http://target.com/page" --delay 1.0 --rate-limit 5
-```
 
-### Disable SSL Verification
-
-```bash
+# Disable SSL verification (self-signed certs)
 python xsslite.py -u "https://target.com/page" --no-verify-ssl
 ```
 
@@ -71,7 +58,7 @@ python xsslite.py -u "https://target.com/page" --no-verify-ssl
 |--------|-------------|
 | `-u, --url` | Target URL (required) |
 | `-w, --wordlist` | Custom payload wordlist file |
-| `-v, --verbose` | Enable verbose output |
+| `-v, --verbose` | Verbose output |
 | `--no-crawl` | Disable crawling (use only target URL) |
 | `--no-fuzz` | Disable parameter fuzzing |
 | `--no-forms` | Disable form testing |
@@ -87,34 +74,37 @@ python xsslite.py -u "https://target.com/page" --no-verify-ssl
 ## Testing with DVWA
 
 ```bash
-# Low Security
 python xsslite.py -u "http://localhost/DVWA/vulnerabilities/xss_s/" --cookies "PHPSESSID=xxx; security=low" --no-crawl
-
-# Medium Security
-python xsslite.py -u "http://localhost/DVWA/vulnerabilities/xss_s/" --cookies "PHPSESSID=xxx; security=medium" --no-crawl
-
-# High Security
-python xsslite.py -u "http://localhost/DVWA/vulnerabilities/xss_s/" --cookies "PHPSESSID=xxx; security=high" --no-crawl
 ```
+
+Works against low/medium/high security levels; adjust the `security` cookie accordingly.
 
 ## Payload Wordlist Format
 
-Each payload should be on a new line. Lines starting with `#` are ignored.
+One payload per line; lines starting with `#` are ignored.
 
 ```
 # Basic XSS
 <script>alert('XSS')</script>
 <img src=x onerror=alert('XSS')>
-# Event handlers
-<svg onload=alert('XSS')>
 ```
+
+The bundled `payloads.txt` covers event handlers, SVG/HTML5 vectors, WAF-bypass attempts, encoding tricks, and blind-XSS probes.
+Blind-XSS payloads use the placeholder host `YOUR-CALLBACK-SERVER.example` — replace it with a callback server **you control** before use.
 
 ## Output
 
-The scanner saves results to a JSON file with timestamp:
+Console report with per-type findings and recommendations. Non-empty results are saved to a timestamped JSON file:
+
 ```
 xss_scan_20260216_143024.json
 ```
+
+## Limitations
+
+- No JavaScript execution — findings are based on response content analysis, not browser-side proof
+- DOM-based XSS is not detected (requires a headless browser)
+- Crawler does not parse `robots.txt` and only follows links on the exact target hostname
 
 ## Legal Disclaimer
 
@@ -123,4 +113,3 @@ This tool is for educational and authorized security testing purposes only. Do n
 ## License
 
 MIT License
-
